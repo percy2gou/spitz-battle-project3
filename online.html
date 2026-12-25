@@ -74,7 +74,11 @@ p small{color:#cfe6dd}
 .standings h4{margin:4px 0;color:#ffd23f}
 [hidden],#time{display:none!important}
 #w{font-weight:900;text-align:center}#w:empty{display:none}
-</style></head><body><main>
+</style><link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0f3d36">
+<meta name="apple-mobile-web-app-title" content="曲バトル">
+</head><body><main>
 <h1>曲カードバトル</h1><div id="info"></div><h2 id="t" style="font-size:19px;min-height:0"></h2><div id="time" role="timer" style="font-size:22px;font-weight:700"></div><p id="w"></p><p id="help"></p><div id="c"></div>
 <p><small>非公式のファン向けゲームです。対象はオリジナルアルバム18作と、スペシャルアルバム3作（花鳥風月+・色色衣・おるたな）です。花鳥風月+の発売順は、元の『花鳥風月』（1999年）として扱います。</small></p></main><script>
 const A=`スピッツ|ニノウデの世界/海とピンク/ビー玉/五千光年の夢/月に帰る/テレビ/タンポポ/死神の岬へ/トンビ飛べなかった/夏の魔物/うめぼし/ヒバリのこころ
@@ -182,7 +186,7 @@ const figure=p=>{const d=document.createElement('div');d.className='fig';d.inner
 function tutorial(p){ui(PAGES[p],[...(p<PAGES.length-1?[['次へ',()=>tutorial(p+1)]]:[]),['← 戻る',p?()=>tutorial(p-1):menu],['最初の画面へ',menu]]);figure(p)}
 const LOG='spitz-history';
 const readLog=()=>{try{return JSON.parse(localStorage.getItem(LOG))||[]}catch(e){return []}};
-const logResult=text=>{try{localStorage.setItem(LOG,JSON.stringify([{d:new Date().toLocaleString('ja-JP'),text},...readLog()].slice(0,50)))}catch(e){}};
+const logResult=text=>{const list=[{d:new Date().toLocaleString('ja-JP'),text},...readLog()].slice(0,50);try{localStorage.setItem(LOG,JSON.stringify(list))}catch(e){}if(window.cloudSave)window.cloudSave(list)};
 const giveMedley=(hand,items,make)=>{if(hand.filter(c=>SINGLE.has(c.s)).length>=2&&!items.some(make.has))items.push(make.card())};
 function board(rows){const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),d=document.createElement('div');d.className='board';
  d.innerHTML=rows.map(({name,o,v,win})=>{const base=R[rules[r]][1](o.c),time=rules[r]===5,parts=[`${time?'再生時間 '+mmss(base)+' = ':'お題の強さ '}${base}${time?'秒':''}`];
@@ -201,7 +205,7 @@ const build=b=>rare(A.flatMap((x,i)=>x.s.map((s,k)=>({s,a:x.a,i,n:k+1}))).filter
 function fresh(){const top=Math.max(...P.map(p=>p.pt));P.forEach(p=>p.boost=!sd&&set>2&&top-p.pt>=5);P.forEach(p=>Object.assign(p,{deck:build(p.boost),hand:[],items:[],buff:true,redraw:2}));rules=mix([...R.keys()]).slice(0,total());r=0}
 function num(label,min,max,go,prev){const e=document.createElement('input');e.type='number';e.inputMode='numeric';e.min=min;e.max=max;e.placeholder=`${min}〜${max}の数字`;
  ui(label,[['決定',()=>{const v=Number(String(e.value||'').normalize('NFKC').trim());if(Number.isInteger(v)&&v>=min&&v<=max)return go(v);$('t').textContent=`${label}\n${min}〜${max}の数字を入力してね`}]]);$('c').prepend(mk('← 戻る',prev,'back'),e)}
-function setup(n){const box=Array.from({length:n},(_,i)=>{const e=document.createElement('input');e.placeholder=`プレイヤー${i+1}のニックネーム`;e.maxLength=10;e.value=names[i]||'';return e});
+function setup(n){const box=Array.from({length:n},(_,i)=>{const e=document.createElement('input');e.placeholder=`プレイヤー${i+1}のニックネーム`;e.maxLength=10;e.value=names[i]||(i===0&&window.NICK)||'';return e});
  ui('ニックネームを入力してね',[['次へ',()=>{const used=[];names=box.map((e,i)=>{let v=(e.value||'').trim()||`プレイヤー${i+1}`;while(used.includes(v))v+=`(${i+1})`;used.push(v);return v});
   const back=go=>['← 戻る',go,'back'];
   const sets=(label,go,prev)=>num(label,1,10,k=>{redo=()=>sets(label,go,prev);go(k)},prev);
@@ -279,7 +283,7 @@ function playMatch(){const S=pairs(L.names.length),lv=L.cpu||[];let m=S[L.k%S.le
 function record(auto){const S=pairs(L.names.length),m=L.cur||S[L.k%S.length];
  m.forEach((id,i)=>{const x=L.rows[id],f=P[i].pt,a=P[1-i].pt;x.f+=f;x.a+=a;x[f>a?'w':f<a?'l':'d']++});L.last=P[0].pt===P[1].pt?`前の試合：${L.names[m[0]]} と ${L.names[m[1]]} は引き分け（勝点1ずつ）`:`前の試合：${L.names[m[P[0].pt>P[1].pt?0:1]]} の勝ち（勝点3）`;L.cur=null;L.k++;saveL();if(!auto)table()}
 function init(n){L=null;T=null;N=names.slice(0,n);P=N.map(()=>({pt:0}));set=1;sd=null;startSet()}
-function cpuSetup(){const e=document.createElement('input');e.placeholder='あなたのニックネーム';e.maxLength=10;e.value=names[0]||'';
+function cpuSetup(){const e=document.createElement('input');e.placeholder='あなたのニックネーム';e.maxLength=10;e.value=names[0]||window.NICK||'';
  const level=name=>ui('CPUの強さを選んでね',[['← 戻る',cpuSetup,'back'],...['よわい','ふつう','つよい','かなり強い','めちゃ強い'].map((t,k)=>[`レベル${k+1}：${t}`,()=>sets(name,k+1)])]);
  const sets=(name,lv)=>num('何セット戦う？',1,10,k=>{redo=()=>sets(name,lv);cpu=lv;SETS=k;L=null;N=[name,`CPU Lv${lv}`];P=[{pt:0},{pt:0}];set=1;sd=null;startSet()},()=>level(name));
  ui('ニックネームを入力してね',[['次へ',()=>{const name=(e.value||'').trim()||'あなた';names[0]=name;level(name)}]]);$('c').prepend(mk('← 戻る',menu,'back'),e)}
@@ -374,7 +378,7 @@ async function lobby(){clearTimeout(timer);let d;try{d=await api(oKey)}catch(x){
  begin(d,all)}
 const input=(hint,max)=>{const e=document.createElement('input');e.placeholder=hint;e.maxLength=max;return e};
 function oHome(){P=[];N=[];ui('オンライン対戦',[['🏠 部屋を作る',()=>form(true)],['🚪 部屋に入る',()=>form(false)],['📘 チュートリアル',()=>tutorial(0)],['📜 過去の戦績',()=>history_(oHome)],['← 最初の画面へ',leave]])}
-function form(isHost){const a=input('ニックネーム',10),w=input('合言葉',20);
+function form(isHost){const a=input('ニックネーム',10);a.value=window.NICK||'';const w=input('合言葉',20);
  ui(isHost?'部屋を作る':'部屋に入る',[['次へ',()=>{const name=a.value.trim(),word=w.value.normalize('NFKC').trim();if(!name||!word){$('t').textContent='ニックネームと合言葉を入力してね';return}
   if(isHost)format(name,word);else join(name,word)}],['← 戻る',oHome]]);$('c').prepend(a,w)}
 function format(name,word){const back=()=>format(name,word);
@@ -397,4 +401,5 @@ async function join(name,word){ui('接続中…',[]);try{oKey=await keyOf(word);
 menu=oHome;
 let saved=null;try{saved=JSON.parse(sessionStorage.getItem('spitz-on'))}catch(e){}
 if(saved){({oKey,oId}=saved);P=[];N=[];ui('再接続中…',[]);lobby()}else oHome();
-</script></body></html>
+</script><script src="auth.js"></script>
+</body></html>
