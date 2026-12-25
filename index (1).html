@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>スピッツ曲カードバトル</title>
+<meta name="claude:search" content="スピッツの曲カードを山札から引いて2〜4人で3セット戦う対戦ゲーム。1台を交代で使い、お題に合わせて曲を出し、パワーアップや引き直しも使える非公式のファン向けページ。">
+<style>
+:root{--bg:#e9f4fb;--card:#fff;--ink:#17335c;--ok:#ffd23f;--ng:#f3b4b4;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1d33;--card:#182a47;--ink:#e8f2ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1d33;--card:#182a47;--ink:#e8f2ff}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 sans-serif}
+main{max-width:520px;margin:auto;padding:20px;text-align:center}
+h1{font-size:24px}h2{font-size:28px;min-height:3.2em;margin:16px 0}
+button{display:block;width:100%;margin:10px 0;padding:14px;font:inherit;font-weight:700;border:2px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer}
+button.ok{background:var(--ok);color:#17335c}button.ng{background:var(--ng);color:#17335c}
+h2{white-space:pre-line}#c button.sel{background:var(--ok);color:#17335c}
+#c{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#c button.card{width:150px;min-height:212px;margin:0;padding:6px;display:flex;flex-direction:column;gap:4px;border:6px solid #d9b94a;border-radius:12px;color:#1c2333;text-align:left;font-size:12px;line-height:1.4;box-shadow:0 6px 14px #0004;background:linear-gradient(160deg,#fff7e0,var(--t))}
+.card b{display:block;font-size:14px;min-height:2.8em;overflow-wrap:anywhere}
+.card .art{display:grid;place-items:center;height:78px;border:3px solid #fff;border-radius:4px;font-size:40px;font-weight:900;color:#fff;background:repeating-linear-gradient(45deg,#fff3 0 6px,transparent 6px 14px),radial-gradient(circle,var(--t),#27365c)}
+.card .bt{border-top:1px solid #0005;padding-top:3px;margin-top:auto}
+#c button.card.new{animation:draw .6s ease-out}
+@keyframes draw{from{transform:translateY(-90px) rotateY(180deg) scale(.6);opacity:0}}
+#c button.deck{width:150px;height:212px;border:6px solid #fff;font-size:15px;color:#fff;background:repeating-linear-gradient(45deg,#17335c 0 10px,#2b5596 10px 20px);box-shadow:4px 4px 0 #9bb4d4,8px 8px 0 #6d89ae}
+@media(prefers-reduced-motion:reduce){#c button.card.new{animation:none}}
+#c button.card{width:calc(50% - 5px);max-width:170px;min-height:230px;border-width:5px;text-align:center;gap:6px}
+.card b{font-size:14px;line-height:1.35;display:flex;align-items:center;justify-content:center;min-height:2.7em}
+.card .art{position:relative;height:88px}
+.card .tag{position:absolute;left:0;right:0;bottom:0;background:#ffd23f;color:#17335c;font-size:11px;font-weight:700}
+.card .f{font-size:12px;font-weight:700}
+.card .bt{font-size:11px;background:#fff9;border:0;border-radius:6px;padding:4px}
+.card .art.x{font-size:32px}
+#c button.card.sel{border-color:#e0412f;transform:translateY(-6px);background:linear-gradient(160deg,#fff7e0,var(--t))}
+#c button.card.no{filter:grayscale(1);opacity:.55}
+#c button.head{width:100%;border:0;background:none;color:var(--ink);margin:6px 0 0;padding:0;cursor:default}
+body{min-height:100vh;background:radial-gradient(circle at 50% 20%,#2f8a6e,#0f3d36 70%,#08211f);color:#fff}
+main{max-width:520px;padding:14px}
+h1{margin:4px 0 12px;font-size:28px;font-weight:900;letter-spacing:.08em;color:#ffd23f;text-shadow:0 3px 0 #8a5a00,0 6px 12px #0008}
+#info{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:4px 6px 4px 12px;border-radius:99px;font-size:13px;font-weight:700;background:#0008;border:2px solid var(--p)}
+.chip em{font-style:normal;font-size:18px;min-width:30px;border-radius:99px;background:var(--p);color:#111}
+.p4{--p:#e7a6ff}.p5{--p:#7ff0e0}.p6{--p:#ffb366}.p7{--p:#ff9ecb}.p8{--p:#c9d1ff}.p9{--p:#e6e6e6}.p0{--p:#ff8a7a}.p1{--p:#7fc4ff}.p2{--p:#ffd23f}.p3{--p:#a5e48a}
+#t{margin:12px 0!important;padding:12px;border-radius:14px;background:#0007;border:2px solid #d9b94a;color:#fff}
+#time{color:#ffd23f;text-shadow:0 2px 4px #000}
+#c{padding:12px 6px;border-radius:18px;background:#0003;box-shadow:inset 0 3px 14px #0008}
+#c button:not(.card):not(.deck):not(.head){border:0;border-radius:12px;font-weight:900;color:#3a2600;background:linear-gradient(#ffe680,#f2b521);box-shadow:0 5px 0 #9a6b00}
+#c button:not(.card):not(.head):active{transform:translateY(4px);box-shadow:0 1px 0 #9a6b00}
+#c button.head{color:#ffe680;letter-spacing:.1em}
+p small{color:#cfe6dd}
+#c button.card.sr{border-color:#ffd23f;box-shadow:0 0 0 2px #fff,0 0 16px 4px #ffd23f}
+#c input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px;border-radius:10px;border:2px solid #d9b94a;background:#fff;color:#17335c}
+.standings{width:100%;overflow-x:auto}
+.standings table{width:100%;border-collapse:collapse;background:#fff;color:#17335c;font-size:12px;white-space:nowrap}
+.standings th{background:#17335c;color:#ffd23f}
+.standings th,.standings td{border:1px solid #b9d3e8;padding:5px 4px;text-align:center}
+.standings tr:nth-child(2) td{background:#fff1b8;font-weight:700}
+#help{margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff1b8;color:#17335c;font-size:13px;text-align:left}#help:empty{display:none}
+.fig{width:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-weight:900;text-align:center}
+.fig div{width:100%}
+.pc{display:inline-block;min-width:54px;padding:10px 6px;border-radius:10px;border:3px solid #d9b94a;background:#fff7e0;color:#17335c;font-size:13px}
+.pc b{font-size:24px}.pc.win{background:#ffd23f}.pc.it{background:#d9c6f7}.pc.dk{background:#2b5596;color:#fff;box-shadow:4px 4px 0 #9bb4d4}
+.ar{color:#ffd23f;font-size:18px}
+.cup{width:100%;display:flex;gap:6px;overflow-x:auto;text-align:center}
+.cup .col{flex:1 0 76px;display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.cup h4{margin:0;color:#ffd23f;font-size:12px}
+.cup .m{border:2px solid #b9d3e8;border-radius:8px;overflow:hidden;background:#fff;color:#17335c;font-size:12px}
+.cup .m.now{border-color:#ff6a4d;box-shadow:0 0 0 3px #ff6a4d}
+.cup p{margin:0;padding:5px 3px;overflow-wrap:anywhere;border-bottom:1px solid #b9d3e8}
+.cup p:last-child{border:0}.cup p.w{background:#ffd23f;font-weight:900}.cup p.l,.cup p.bye{color:#8a97a8}
+.board{width:100%;display:flex;flex-direction:column;gap:8px}
+.board .row1{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:#fff;color:#17335c;border:3px solid #b9d3e8;text-align:left}
+.board .row1.win{background:#ffd23f;border-color:#fff;box-shadow:0 0 12px #ffd23f}
+.board b,.board span,.board small{display:block}.board span{font-weight:700}.board small{font-size:11px}
+.board strong{font-size:38px;line-height:1}
+.standings h4{margin:4px 0;color:#ffd23f}
+</style></head><body><main>
+<h1>曲カードバトル</h1><div id="info"></div><h2 id="t" style="font-size:19px;min-height:0"></h2><div id="time" role="timer" style="font-size:22px;font-weight:700"></div><p id="help"></p><div id="c"></div>
+<p><small>非公式のファン向けゲームです。対象はオリジナルアルバム18作と、スペシャルアルバム3作（花鳥風月+・色色衣・おるたな）です。花鳥風月+の発売順は、元の『花鳥風月』（1999年）として扱います。</small></p></main><script>
+const A=`スピッツ|ニノウデの世界/海とピンク/ビー玉/五千光年の夢/月に帰る/テレビ/タンポポ/死神の岬へ/トンビ飛べなかった/夏の魔物/うめぼし/ヒバリのこころ
+名前をつけてやる|ウサギのバイク/日曜日/名前をつけてやる/鈴虫を飼う/ミーコとギター/プール/胸に咲いた黄色い花/待ちあわせ/あわ/恋のうた/魔女旅に出る
+惑星のかけら|惑星のかけら/ハニーハニー/僕の天使マリ/オーバードライブ/アパート/シュラフ/白い炎/波のり/日なたの窓に憧れて/ローランダー、空へ/リコシェ号
+Crispy!|クリスピー/夏が終わる/裸のままで/君が思い出になる前に/ドルフィン・ラヴ/夢じゃない/君だけを/タイムトラベラー/多摩川/黒い翼
+空の飛び方|たまご/スパイダー/空も飛べるはず/迷子の兵隊/恋は夕暮れ/不死身のビーナス/ラズベリー/ヘチマの花/ベビーフェイス/青い車/サンシャイン
+ハチミツ|ハチミツ/涙がキラリ☆/歩き出せ、クローバー/ルナルナ/愛のことば/トンガリ'95/あじさい通り/ロビンソン/Y/グラスホッパー/君と暮らせたら
+インディゴ地平線|花泥棒/初恋クレイジー/インディゴ地平線/渚/ハヤテ/ナナへの気持ち/虹を越えて/バニーガール/ほうき星/マフラーマン/夕陽が笑う、君も笑う/チェリー
+フェイクファー|エトランゼ/センチメンタル/冷たい頬/運命の人/仲良し/楓/スーパーノヴァ/ただ春を待つ/謝々!/ウィリー/スカーレット/フェイクファー
+花鳥風月+|流れ星/愛のしるし/スピカ/旅人/俺のすべて/猫になりたい/心の底から/マーメイド/コスモス/野生のチューリップ/鳥になって/ヒバリのこころ（インディーズ版）/トゲトゲの木/353号線のうた/恋のうた（インディーズ版）/おっぱい/死にもの狂いのカゲロウを見ていた
+ハヤブサ|今/放浪カモメはどこまでも/いろは/さらばユニヴァース/甘い手/Holiday/8823/宇宙虫/ハートが帰らない/ホタル/メモリーズ・カスタム/俺の赤い星/ジュテーム?/アカネ
+三日月ロック|夜を駆ける/水色の街/さわって・変わって/ミカンズのテーマ/ババロア/ローテク・ロマンティカ/ハネモノ/海を見に行こう/エスカルゴ/遥か/ガーベラ/旅の途中/けもの道
+色色衣|スターゲイザー/ハイファイ・ローファイ/稲穂/魚/ムーンライト/メモリーズ/青春生き残りゲーム/SUGINAMI MELODY/船乗り/春夏ロケット/孫悟空/大宮サンセット/夢追い虫/僕はジェット
+スーベニア|春の歌/ありふれた人生/甘ったれクリーチャー/優しくなりたいな/ナンプラー日和/正夢/ほのほ/ワタリ/恋のはじまり/自転車/テイタム・オニール/会いに行くよ/みそか
+さざなみCD|僕のギター/桃/群青/Na・de・Na・deボーイ/ルキンフォー/不思議/点と点/P/魔法のコトバ/トビウオ/ネズミの進化/漣/砂漠の花
+とげまる|ビギナー/探検隊/シロクマ/恋する凡人/つぐみ/新月/花の写真/幻のドラゴン/TRABANT/聞かせてよ/えにし/若葉/どんどどん/君は太陽
+おるたな|リコリス/さすらい/ラクガキ王国/14番目の月/三日月ロック その3/タイム・トラベル/夕焼け/まもるさん/初恋に捧ぐ/テクテク/シャララ/12月の雨の日/さよなら大好きな人/オケラ
+小さな生き物|未来コオロギ/小さな生き物/りありてぃ/ランプ/オパビニア/さらさら/野生のポルカ/scat/エンドロールには早すぎる/遠吠えシャッフル/スワン/潮騒ちゃん/僕はきっと旅に出る
+醒めない|醒めない/みなと/子グマ!子グマ!/コメット/ナサケモノ/グリーン/SJ/ハチの針/モニャモニャ/ガラクタ/ヒビスクス/ブチ/雪風/こんにちは
+見っけ|見っけ/優しいあの子/ありがとさん/ラジオデイズ/花と虫/ブービー/快速/YM71D/はぐれ狼/まがった僕のしっぽ/初夏の日/ヤマブキ
+ひみつスタジオ|i-O(修理のうた)/跳べ/大好物/美しい鰭/さびしくなかった/オバケのロックバンド/手鞠/未来未来/紫の夜を越えて/Sandie/ときめきpart1/讃歌/めぐりめぐって
+kettle|ちっちゃな無敵/サプール/見知らぬ糸/夢でも会おうね/変なトモダチ/カラフル/破る歌/逸脱希望サバイバー/キツネノボタン/パンゲア/灯を護る/kettle/萌黄色`.split('\n').map(l=>{const[a,s]=l.split('|');return{a,s:s.split('/')}});
+const $=i=>document.getElementById(i),mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const R=[['曲順が後ろほど強い',c=>c.n],['曲順が前ほど強い',c=>18-c.n],['アルバムが新しいほど強い',c=>c.i+1],['アルバムが古いほど強い',c=>A.length-c.i],['曲名が長いほど強い',c=>[...c.s].length],['曲の長さ（再生時間）が長いほど強い',c=>LEN[c.s]],['曲名が短いほど強い',c=>20-[...c.s].length],['曲名の漢字が多いほど強い',c=>(c.s.match(/\p{Script=Han}/gu)||[]).length],['曲名のひらがなが多いほど強い',c=>(c.s.match(/\p{Script=Hiragana}/gu)||[]).length],['曲名のカタカナが多いほど強い',c=>(c.s.match(/[ァ-ヺー]/g)||[]).length]];
+let P,N,rules,r,clock,set,sd;
+const LIMIT=60;
+let SETS=3,names=[];
+const LEN={};
+[['ハチミツ',[185,237,265,219,261,183,312,260,263,208,196]],['ひみつスタジオ',[221,216,248,212,271,275,199,237,261,205,215,226,219]],['見っけ',[189,205,252,270,229,173,188,247,227,287,240,182]],['醒めない',[240,270,230,243,250,214,197,249,236,196,269,185,187,140]],['kettle',[229,213,252,210,211,192,227,247,237,228,214,230,181]],['小さな生き物',[252,203,213,244,184,254,214,172,249,177,205,209,286]],['とげまる',[287,198,227,209,246,331,194,223,234,229,260,270,174,304]],['さざなみCD',[198,236,260,241,272,289,189,259,243,217,227,287,216]],['スーベニア',[282,300,315,232,217,313,258,240,297,181,215,259,278]],['三日月ロック',[305,208,219,264,304,214,289,180,241,262,260,230,238]],['ハヤブサ',[116,182,180,239,384,201,256,157,253,222,196,229,194,233]],['フェイクファー',[89,209,244,312,161,326,223,223,322,275,214,205]],['インディゴ地平線',[110,249,261,288,195,223,254,230,251,217,207,260]],['スピッツ',[271,218,282,162,265,247,309,223,211,191,216,291]],['名前をつけてやる',[208,156,224,287,166,232,204,178,271,160,239]],['惑星のかけら',[325,280,188,217,193,343,299,184,370,276,176]],['Crispy!',[186,249,285,302,246,267,326,245,208,319]],['空の飛び方',[206,225,269,268,299,202,279,183,252,279,325]],['花鳥風月+',[311,182,259,211,244,298,268,222,261,204,315,291,261,279,167,233,292]],['色色衣',[251,140,228,241,247,178,291,187,210,156,215,166,277,260]],['おるたな',[228,201,192,202,253,267,317,272,241,239,185,202,202,188]]].forEach(([a,t])=>A.find(d=>d.a===a).s.forEach((s,i)=>LEN[s]=t[i]));
+const mmss=t=>`${t/60|0}:${String(t%60).padStart(2,'0')}`;
+const ids=()=>sd||P.map((_,i)=>i),total=()=>sd?1:5,bonus=()=>1;
+function face(b,c,full){const k=(c.s.match(/\p{Script=Han}/gu)||[]).length,h=(c.s.match(/\p{Script=Hiragana}/gu)||[]).length,a=(c.s.match(/[ァ-ヺー]/g)||[]).length,m=Math.max(k,h,a);
+ const [type,col]=!m?['英数','#b59be0']:m===k?['漢字','#f0907c']:m===h?['ひらがな','#86c98a']:['カタカナ','#7fb8ea'];
+ b.className='card'+(c.fresh?' new':'')+(SINGLE.has(c.s)?' sr':'');c.fresh=false;b.style.setProperty('--t',`hsl(${Math.round(c.i*137.5)%360} 65% 68%)`);
+ b.innerHTML=`<b>${c.s}</b><span class="art">${[...c.s][0]}${SINGLE.has(c.s)?'<span class="tag">⭐SR シングル 1.5倍</span>':''}</span><span class="f">${type}・${[...c.s].length}文字</span><span class="bt">${full?`${c.a}<br>${c.n}曲目・${mmss(LEN[c.s])}<br>発売 ${DATE[c.a]}`:'収録作 ？？？<br>曲順 ？・時間 ?:??'}</span>`}
+const DATE={'スピッツ': '1991.3.25', '名前をつけてやる': '1991.11.25', '惑星のかけら': '1992.9.26', 'Crispy!': '1993.9.26', '空の飛び方': '1994.9.21', 'ハチミツ': '1995.9.20', 'インディゴ地平線': '1996.10.23', 'フェイクファー': '1998.3.25', '花鳥風月+': '1999.3.25', 'ハヤブサ': '2000.7.26', '三日月ロック': '2002.9.11', '色色衣': '2004.3.17', 'スーベニア': '2005.1.12', 'さざなみCD': '2007.10.10', 'とげまる': '2010.10.27', 'おるたな': '2012.2.1', '小さな生き物': '2013.9.11', '醒めない': '2016.7.27', '見っけ': '2019.10.9', 'ひみつスタジオ': '2023.5.17', 'kettle': '2026.11.25'};
+const SINGLE=new Set('テクテク/ヒバリのこころ/夏の魔物/魔女旅に出る/惑星のかけら/日なたの窓に憧れて/裸のままで/君が思い出になる前に/空も飛べるはず/青い車/スパイダー/ロビンソン/涙がキラリ☆/チェリー/渚/スカーレット/夢じゃない/運命の人/冷たい頬/謝々!/楓/スピカ/流れ星/ホタル/メモリーズ/放浪カモメはどこまでも/遥か/夢追い虫/さわって・変わって/ハネモノ/水色の街/スターゲイザー/正夢/春の歌/魔法のコトバ/ルキンフォー/群青/若葉/君は太陽/つぐみ/シロクマ/ビギナー/タイム・トラベル/さらさら/僕はきっと旅に出る/愛のことば/雪風/みなと/優しいあの子/紫の夜を越えて/大好物/美しい鰭/灯を護る/見知らぬ糸'.split('/'));
+const has=re=>h=>h.some(c=>re.test(c.s));
+const ITEMS=[
+ {r:'N',w:18.5,m:1.3,t:'小さな追い風'},
+ {r:'N',w:14,m:2,t:'君がいる',need:'手札に「君」の曲',ok:has(/君/)},
+ {r:'N',w:10,m:2,t:'恋と愛',need:'手札に「恋」か「愛」の曲',ok:has(/[恋愛]/)},
+ {r:'N',w:10,m:2,t:'色づく手札',need:'手札に色の名前の曲',ok:has(/[青赤白黒色]/)},
+ {r:'N',w:9,m:1.8,t:'空を見上げて',need:'手札に「空」「星」「月」「宇宙」の曲',ok:has(/[空星月]|宇宙/)},
+ {r:'R',w:7,m:2,t:'いきもの集合',need:'手札に生き物の名前の曲',ok:has(/猫|鳥|魚|虫|ウサギ|カモメ|コオロギ|ホタル|トビウオ|ドラゴン/)},
+ {r:'R',w:7,m:2,t:'花ざかり',need:'手札に花や植物の名前の曲',ok:has(/花|タンポポ|ガーベラ|コスモス|チューリップ|楓|クローバー/)},
+ {r:'R',w:6,m:2,t:'水しぶき',need:'手札に「海」「波」「水」「雨」「川」の曲',ok:has(/[海波水雨川]/)},
+ {r:'R',w:6,m:1.6,t:'追い風'},
+ {r:'R',w:2.5,m:2.2,t:'ロングプレイ',need:'手札に5分以上の曲',ok:h=>h.some(c=>LEN[c.s]>=300)},
+ {r:'SR',w:3,m:2,t:'大きな追い風'},
+ {r:'SR',w:0,auto:true,m:2.5,t:'ヒットメドレー',need:'手札にシングル曲が2枚以上',ok:h=>h.filter(c=>SINGLE.has(c.s)).length>=2},
+ {r:'SR',w:2,m:2.5,t:'長い名前',need:'手札に曲名10文字以上の曲',ok:h=>h.some(c=>[...c.s].length>=10)},
+ {r:'UR',w:1,m:3,t:'奇跡'},
+ {r:'N',w:10,m:1.8,t:'短い言葉',need:'手札に3文字以下の曲',ok:h=>h.some(c=>[...c.s].length<=3)},
+ {r:'N',w:10,m:1.5,t:'カタカナ旋風',need:'手札にカタカナを含む曲',ok:has(/[ァ-ヺ]/)},
+ {r:'N',w:8,m:1.6,t:'ひらがな日和',need:'手札にひらがなだけの曲',ok:has(/^\p{Script=Hiragana}+$/u)},
+ {r:'R',w:7,m:2,t:'漢字の力',need:'手札に漢字だけの曲',ok:has(/^\p{Script=Han}+$/u)},
+ {r:'R',w:7,m:1.8,t:'初期衝動',need:'手札に1st〜Crispy!の曲',ok:h=>h.some(c=>c.i<4)},
+ {r:'R',w:6,m:2,t:'最新型',need:'手札に「ひみつスタジオ」か「kettle」の曲',ok:h=>h.some(c=>c.a==='ひみつスタジオ'||c.a==='kettle')},
+ {r:'R',w:4,m:2.5,t:'アルファベット',need:'手札に英字を含む曲',ok:has(/[A-Za-z]/)},
+ {r:'SR',w:3,m:2.5,t:'逆転の一手',need:'自分より得点が高い人がいる',ok:h=>{const me=P.find(p=>p.hand===h);return !!me&&P.some(p=>p.pt>me.pt)}},
+ {r:'UR',w:1.5,m:1,t:'のぞき見',peek:true,need:'相手の曲カードを1枚見る'},
+ {r:'UR',w:0.8,m:1.8,t:'おかわり',extra:true,need:'使い方①：曲を選ぶ前に押してアイテムを1枚追加（カードは残る。その勝負では1.8倍にならない）。②：次の勝負以降に、このカード自体を1.8倍として使う。追加せず、すぐ1.8倍に使うこともできる'}];
+const sum=a=>a.reduce((n,i)=>n+i.w,0),TOTAL=sum(ITEMS);
+function item(have,b){const pool=ITEMS.filter(i=>!have.some(h=>h.t===i.t)).map(i=>b?{...i,w:i.w*BOOST[i.r]}:i);let n=Math.random()*sum(pool);const got=pool.find(i=>(n-=i.w)<0);return {...ITEMS.find(i=>i.t===got.t)}}
+const draw3=()=>[0,1,2].reduce(a=>[...a,item(a)],[]);
+const itemText=i=>`【${i.r}】${i.t}：${i.need?i.need+'があれば':''}強さ${i.m}倍（出現率${i.w}%）`;
+const power=(o)=>{const v=R[rules[r]][1](o.c);return Math.round(v*(SINGLE.has(o.c.s)?1.5:1)*(o.item?o.item.m:1)*1000)/1000+(o.on?(rules[r]===5?30:3):0)};
+let last=[];
+function itemFace(b,t,state){const col={N:'#a9c4dd',R:'#7fd0c0',SR:'#c3a2ee',UR:'#ffb35c'}[t.r];
+ b.className='card '+(state||'')+(t.fresh?' new':'');t.fresh=false;b.style.setProperty('--t',col);
+ b.innerHTML=`<b>${t.t}</b><span class="art x">${t.peek?'👁':'×'+t.m}<span class="tag">アイテム ${t.r}</span></span><span class="f">${t.need||'いつでも使える'}</span><span class="bt">${state==='sel'?'✔ 使用中':state==='no'?(t.lock?'次の勝負から使えます':'条件を満たしていません'):t.auto?'自動でもらえる':`出現率 ${(t.w/TOTAL*100).toFixed(1)}%`}</span>`}
+const BOOST={N:1,R:1.5,SR:2,UR:2};
+const rare=(a,b)=>a.map(c=>[Math.random()**(1/(SINGLE.has(c.s)?(b?0.6:0.35):1)),c]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const sure=(q,c,ok,back)=>ui(q,[[c,null],['✔ 決定',ok],['戻る',back]]);
+function details(i,back){ui(`${N[i]}が引いたカードの詳細`,[['戻る',back]]);
+ $('c').prepend(...P[i].hand.map(c=>{const b=mk(c);face(b,c,true);return b}))}
+const HINTS=[
+ [/アイテムカードを引こう/,'山札を押して引きます。倍率アイテムは1回の勝負で1枚使えます。'],
+ [/の手札/,'引き直しは曲とアイテムを合わせて2枚まで。よければ「手札を確定」を押します。'],
+ [/の番|アイテム（任意）/,'お題を読む→使うならアイテムを先に押す→曲を押して「決定」。強さが大きい人の勝ちです。'],
+ [/おかわりカードの使い方/,'追加するとカードは残り、次の勝負以降に倍率として使えます。'],
+ [/試合形式/,'リーグ戦は1節に1試合ずつ総当たりで進め、勝点（勝ち3・引き分け1）で順位を決めます。トーナメントは負けたら終わりの勝ち抜き戦です。'],
+ [/グループリーグ/,'4人1組の総当たり。勝ち3点・引き分け1点で、順位は勝点→得失点→得点（同じなら抽選）。上位2人が決勝トーナメントへ。'],
+ [/組み合わせ/,'赤枠の試合を行います。同点はサドンデス、それでも同点なら抽選です。'],
+ [/同じ相手と何回/,'1節で各自が1試合します。節数は「人数−1」×回数（奇数の人数なら「人数」×回数で、毎節1人が休み）です。'],
+ [/何セット/,'1セットは5回勝負です。'],
+ [/順位表/,'順位は勝点→得失点差→得点の順で決まります。'],
+ [/サドンデス！/,'1位で並んだ人だけで、曲3枚とアイテム1枚を引いて1回勝負します。']];
+const hint=t=>{const h=HINTS.find(x=>x[0].test(t));$('help').textContent=h?'💡 '+h[1]:''};
+const PAGES=['① 目的：曲カードを出し合い、お題に合うほうが勝ちで点が入ります。合計点が高い人の勝ちです。',
+ '② 準備：曲カード5枚とアイテムカード3枚を引きます。合わせて2枚まで引き直せます。',
+ '③ お題：曲順、アルバムの新しさ、再生時間、曲名の長さや文字の種類などから出ます。',
+ '④ 強さ：シングル曲は1.5倍。アイテムカードの倍率も重なります。',
+ '⑤ 勝負：使うアイテムを選んでから曲を押して「決定」。1セットは5回で、1回勝つと1点です。'];
+const box=(t,c)=>`<span class="pc ${c||''}">${t}</span>`,arr='<span class="ar">➡</span>';
+const PICS=[
+ box('🎵曲A<br><b>7</b>','win')+'<span class="ar">VS</span>'+box('🎵曲B<br><b>3</b>')+'<div>大きい方の勝ち → 1点🏆</div>',
+ box('🂠<br>山札','dk')+arr+box('🎵<br>×5')+'＋'+box('✨<br>×3','it')+'<div>🔄 引き直しは合わせて2枚</div>',
+ ['🔢 曲順','📅 新しさ','⏱ 再生時間','🔤 曲名の長さ・文字'].map(t=>box(t,'it')).join('')+'<div>お題は毎回かわる</div>',
+ box('曲の強さ<br><b>4</b>')+'×'+box('⭐シングル<br><b>1.5</b>','win')+'×'+box('✨アイテム<br><b>2</b>','it')+'＝'+box('<b>12</b>','win'),
+ ['👀<br>お題を見る','✨<br>アイテム','🎵<br>曲を選ぶ','✅<br>決定'].map(t=>box(t)).join(arr)+'<div>1勝につき1点</div>'];
+const figure=p=>{const d=document.createElement('div');d.className='fig';d.innerHTML=PICS[p];$('c').prepend(d)};
+function tutorial(p){ui(PAGES[p],[...(p<PAGES.length-1?[['次へ',()=>tutorial(p+1)]]:[]),['← 戻る',p?()=>tutorial(p-1):menu],['最初の画面へ',menu]]);figure(p)}
+const LOG='spitz-history';
+const readLog=()=>{try{return JSON.parse(localStorage.getItem(LOG))||[]}catch(e){return []}};
+const logResult=text=>{try{localStorage.setItem(LOG,JSON.stringify([{d:new Date().toLocaleString('ja-JP'),text},...readLog()].slice(0,50)))}catch(e){}};
+const giveMedley=(hand,items,make)=>{if(hand.filter(c=>SINGLE.has(c.s)).length>=2&&!items.some(make.has))items.push(make.card())};
+function board(rows){const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),d=document.createElement('div');d.className='board';
+ d.innerHTML=rows.map(({name,o,v,win})=>{const base=R[rules[r]][1](o.c),time=rules[r]===5,parts=[`${time?'再生時間 '+mmss(base)+' = ':'お題の強さ '}${base}${time?'秒':''}`];
+  if(SINGLE.has(o.c.s))parts.push('×1.5 ⭐シングル');if(o.item)parts.push(`×${o.item.m} ✨${o.item.t}`);if(o.on)parts.push(time?'+30 ⚡':'+3 ⚡');
+  return `<div class="row1${win?' win':''}"><div><b>${win?'🏆 ':''}${e(name)}</b><span>${e(o.c.s)}</span><small>${parts.join('　')}</small></div><strong>${v}</strong></div>`}).join('');
+ return d}
+function history_(back){const l=readLog();ui(l.length?'過去の戦績（新しい順・50件まで）\n\n'+l.map(x=>`${x.d}\n${x.text}`).join('\n\n'):'まだ戦績はありません',[['← 戻る',back,'back']])}
+function ui(t,list){hint(t);$('info').innerHTML=P.map((p,i)=>`<span class="chip p${i}">${N[i].replace(/&/g,'&amp;').replace(/</g,'&lt;')}<em>${p.pt}</em></span>`).join('');$('t').textContent=t;
+ $('t').hidden=false;$('c').replaceChildren(...list.map(x=>mk(...x)))}
+function mk(label,fn,cls){const b=document.createElement('button');if(typeof label!=='object'){b.textContent=label;if(cls)b.className=cls}else if(label.m)itemFace(b,label,cls);else face(b,label);b.onclick=fn;return b}
+let cpu=0;
+const pass=(i,fn)=>cpu?fn():ui(`${N[i]}に端末を渡してください\n（ほかの人は画面を見ないでね）`,[[`${N[i]}です`,fn]]);
+const stop=()=>{clearInterval(clock);$('time').textContent=''};
+function menu(){stop();T=null;redo=null;cpu=0;P=[];N=[];L=null;const saved=loadL();ui('遊び方を選んでください',[['← 戻る',home,'back'],['👥 友だちと対戦（交代で）',()=>num('何人で遊ぶ？（11人以上はトーナメントのみ）',1,32,setup,menu)],['🤖 CPUと対戦',cpuSetup],['📜 過去の戦績',()=>history_(menu)],['📘 チュートリアル（遊び方）',()=>tutorial(0)],...(saved?[[`▶ リーグ戦を再開（${saved.names.length}人）`,()=>{L=saved;table()}]]:[])])}
+const build=b=>rare(A.flatMap((x,i)=>x.s.map((s,k)=>({s,a:x.a,i,n:k+1}))).filter(c=>!c.s.includes('インディーズ版')),b);
+function fresh(){const top=Math.max(...P.map(p=>p.pt));P.forEach(p=>p.boost=!sd&&set>2&&top-p.pt>=5);P.forEach(p=>Object.assign(p,{deck:build(p.boost),hand:[],items:[],buff:true,redraw:2}));rules=mix([...R.keys()]).slice(0,total());r=0}
+function num(label,min,max,go,prev){const e=document.createElement('input');e.type='number';e.inputMode='numeric';e.min=min;e.max=max;e.placeholder=`${min}〜${max}の数字`;
+ ui(label,[['決定',()=>{const v=Number(String(e.value||'').normalize('NFKC').trim());if(Number.isInteger(v)&&v>=min&&v<=max)return go(v);$('t').textContent=`${label}\n${min}〜${max}の数字を入力してね`}]]);$('c').prepend(mk('← 戻る',prev,'back'),e)}
+function setup(n){const box=Array.from({length:n},(_,i)=>{const e=document.createElement('input');e.placeholder=`プレイヤー${i+1}のニックネーム`;e.maxLength=10;e.value=names[i]||'';return e});
+ ui('ニックネームを入力してね',[['次へ',()=>{const used=[];names=box.map((e,i)=>{let v=(e.value||'').trim()||`プレイヤー${i+1}`;while(used.includes(v))v+=`(${i+1})`;used.push(v);return v});
+  const back=go=>['← 戻る',go,'back'];
+  const sets=(label,go,prev)=>num(label,1,10,k=>{redo=()=>sets(label,go,prev);go(k)},prev);
+  const single=prev=>sets('何セット戦う？',k=>{SETS=k;init(n)},prev);
+  const format=()=>ui('試合形式を選んでね',[back(()=>setup(n)),...(n>1&&n<=10?[['1試合で決める',()=>single(format)]]:[]),...(n<=10?[['リーグ戦（総当たり）',()=>size()]]:[]),['トーナメント戦（勝ち抜き）',()=>cupSize()]]);
+  const size=()=>num('リーグは何人で行う？（空きはCPU）',Math.max(2,n),10,m=>nodes(m-n),format);
+  const nodes=c=>{const m=n+c,days=m%2?m:m-1;num(`同じ相手と何回戦う？（1〜5）\n${m}人なら1回につき${days}節`,1,5,t=>sets(`全${t*days}節です。1試合は何セット？`,v=>startLeague(n,t,v,cpuLevels(c)),()=>nodes(c)),size)};
+  const cupSize=()=>ui('トーナメントの形式を選んでね',[back(format),...(n<=16?[['ノックアウト（4〜16人）',knockout]]:[]),['グループ＋ノックアウト（W杯方式）',worldCup]]);
+  const knockout=()=>num('何人で行う？（空きはCPU）',Math.max(4,n),16,m=>sets('1試合は何セット？',v=>startCup(n,v,cpuLevels(m-n)),knockout),cupSize);
+  const worldCup=()=>ui('参加枠を選んでね（空きはCPU）',[back(cupSize),...[8,16,32].filter(m=>m>=n).map(m=>[`${m}人（${m/4}組）`,()=>sets('1試合は何セット？',v=>startWC(n,v,m),worldCup)])]);
+  format()}],]);$('c').prepend(mk('← 戻る',menu,'back'),...box)}
+let L=null,redo=null;
+const KEY='spitz-league';
+const saveL=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch(e){}};
+const loadL=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));return v&&!v.champ?v:null}catch(e){return null}};
+function pairs(n){const a=[...Array(n).keys()];if(n%2)a.push(-1);const m=a.length,out=[];for(let t=0;t<m-1;t++){for(let i=0;i<m/2;i++)if(a[i]>=0&&a[m-1-i]>=0)out.push([a[i],a[m-1-i]]);a.splice(1,0,a.pop())}return out}
+const cpuLevels=c=>mix(Array.from({length:c},(_,i)=>i%5+1));
+function startLeague(n,total,sets,levels=[]){T=null;cpu=0;const all=names.slice(0,n).concat(levels.map((lv,i)=>`CPU${i+1} Lv${lv}`));L={names:all,cpu:Array(n).fill(0).concat(levels),total,sets,k:0,rows:all.map(()=>({w:0,d:0,l:0,f:0,a:0}))};saveL();table()}
+function standings(rows,title){const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),d=document.createElement('div');d.className='standings';
+ d.innerHTML=`${title?`<h4>${title}</h4>`:''}<table><tr>${['順位','名前','勝点','勝','分','敗','得失','得点'].map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${[r.rank,e(r.name),r.pts,r.w,r.d,r.l,(r.gd>0?'+':'')+r.gd,r.f].map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
+ $('c').prepend(d)}
+const dayInfo=()=>{const n=L.names.length;return {per:Math.floor(n/2),days:L.total*(n%2?n:n-1)}};
+function table(){stop();while(cpuPair())autoMatch();cpu=0;P=[];N=[];sd=null;const S=pairs(L.names.length),end=L.k>=L.total*S.length;
+ const R2=L.rows.map((x,i)=>({...x,name:L.names[i],pts:x.w*3+x.d,gd:x.f-x.a})).sort((x,y)=>y.pts-x.pts||y.gd-x.gd||y.f-x.f);
+ const same=(x,y)=>x.pts===y.pts&&x.gd===y.gd&&x.f===y.f;
+ R2.forEach(x=>x.rank=R2.findIndex(y=>same(x,y))+1);
+ if(end){const top=R2.filter(x=>same(x,R2[0])).map(x=>L.names.indexOf(x.name));
+  if(!L.champ){L.champ=top.map(i=>L.names[i]);saveL();logResult(`リーグ戦（${L.names.length}人・${dayInfo().days}節）：${L.champ.length>1?'引き分け':'優勝'} ${L.champ.join('・')} / ${R2.map(x=>`${x.name} 勝点${x.pts}`).join('、')}`)}
+  return ui(`🏆 ${L.champ.length>1?'引き分け':'優勝'}：${L.champ.join('・')}\n最終順位`,[['最初の画面へ',menu]]),standings(R2)}
+ const [a,b]=S[L.k%S.length];
+ ui(`${L.last?L.last+'\n':''}順位表（全${dayInfo().days}節）\n次は第${Math.floor(L.k/dayInfo().per)+1}節 ${L.k%dayInfo().per+1}/${dayInfo().per}試合目\n${L.names[a]} 対 ${L.names[b]}`,[['試合を始める',playMatch],['中断して最初の画面へ',menu]]);standings(R2);backToSets()}
+function backToSets(){if(redo&&L&&L.k===0)$('c').prepend(mk('← 戻る',()=>{try{localStorage.removeItem(KEY)}catch(e){}L=null;redo()},'back'))}
+let T=null;
+function startCup(n,sets,levels=[],wc=false){L=null;cpu=0;const all=mix(names.slice(0,n).map(name=>({name,lv:0})).concat(levels.map((lv,i)=>({name:`CPU${i+1} Lv${lv}`,lv}))));T={names:all.map(e=>e.name),cpu:all.map(e=>e.lv),sets,round:1,k:0,next:[],log:[],wc,third:[],g:null};if(wc){groupInit();return groupScreen()}T.queue=T.names.map((_,i)=>i);T.rounds=[T.queue.slice()];cup()}
+function startWC(n,sets,size){startCup(n,sets,cpuLevels(size-n),true)}
+function groupInit(){const ids=T.names.map((_,i)=>i),groups=[];for(let i=0;i<ids.length;i+=4)groups.push(ids.slice(i,i+4));
+ const ms=[];for(let day=0;day<3;day++)groups.forEach((g,gi)=>pairs(4).slice(day*2,day*2+2).forEach(([x,y])=>ms.push([g[x],g[y],gi])));
+ T.g={groups,ms,k:0,rows:ids.map(()=>({w:0,d:0,l:0,f:0,a:0,lot:Math.random()}))}}
+const gname=i=>'ABCDEFGH'[i]+'組';
+function groupRank(gi){const R2=T.g.groups[gi].map(id=>{const x=T.g.rows[id];return {...x,id,name:T.names[id],pts:x.w*3+x.d,gd:x.f-x.a}}).sort((x,y)=>y.pts-x.pts||y.gd-x.gd||y.f-x.f||x.lot-y.lot);R2.forEach((x,i)=>x.rank=i+1);return R2}
+function groupRecord(ids,pts){ids.forEach((id,i)=>{const x=T.g.rows[id],f=pts[i],a=pts[1-i];x.f+=f;x.a+=a;x[f>a?'w':f<a?'l':'d']++});T.g.k++}
+function groupScreen(){stop();const G=T.g;while(G.k<G.ms.length&&T.cpu[G.ms[G.k][0]]&&T.cpu[G.ms[G.k][1]]){const [a,b]=G.ms[G.k];duel([T.cpu[a],T.cpu[b]],T.sets);groupRecord([a,b],[P[0].pt,P[1].pt])}
+ cpu=0;P=[];N=[];sd=null;const tables=()=>{for(let i=G.groups.length-1;i>=0;i--)standings(groupRank(i),gname(i))};
+ if(G.k>=G.ms.length)return ui('グループリーグ終了！各組の上位2人が決勝トーナメントへ',[['決勝トーナメントへ',()=>{const q=G.groups.map((_,i)=>groupRank(i).map(x=>x.id)),top=[],bottom=[];
+   for(let i=0;i<q.length;i+=2){top.push(q[i][0],q[i+1][1]);bottom.push(q[i+1][0],q[i][1])}
+   T.g=null;T.queue=top.concat(bottom);T.rounds=[T.queue.slice()];cup()}]]),tables();
+ const [a,b,gi]=G.ms[G.k];
+ ui(`グループリーグ ${G.k+1}/${G.ms.length}試合目（${gname(gi)}）\n次の試合：${T.names[a]} 対 ${T.names[b]}`,[['試合を始める',()=>{T.swap=!!T.cpu[a];const m=T.swap?[b,a]:[a,b];cpu=T.cpu[m[1]];N=m.map(i=>T.names[i]);P=[{pt:0},{pt:0}];SETS=T.sets;set=1;sd=null;startSet()}],['やめて最初の画面へ',menu]]);tables()}
+function bracket(){const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),sizes=[T.rounds[0].length];while(sizes[sizes.length-1]>1)sizes.push(Math.ceil(sizes[sizes.length-1]/2));
+ const d=document.createElement('div');d.className='cup';
+ d.innerHTML=sizes.map((size,r)=>{const q=T.rounds[r]||[],last=r===sizes.length-1,cur=r===T.rounds.length-1,won=i=>(T.rounds[r+1]||(cur?T.next:[])).includes(i),step=last?1:2,out=[];
+  for(let i=0;i<size;i+=step){const slot=j=>{const id=q[j];return `<p class="${id===undefined?'':won(id)||last?'w':(T.rounds[r+1]||(cur&&j<T.k))?'l':''}">${id===undefined?'？':e(T.names[id])}</p>`};
+   out.push(`<div class="m${cur&&!last&&i===T.k?' now':''}">${slot(i)}${step===2?(i+1<size?slot(i+1):'<p class="bye">不戦勝</p>'):''}</div>`)}
+  return `<div class="col"><h4>${last?'優勝':size===2?'決勝':size<=4?'準決勝':`${r+1}回戦`}</h4>${out.join('')}</div>`}).join('');
+ $('c').prepend(d)}
+function cup(){stop();cpu=0;P=[];N=[];sd=null;const nm=i=>T.names[i];
+ if(T.k>=T.queue.length){T.queue=T.next;T.next=[];T.k=0;T.round++;T.rounds.push(T.queue.slice())}
+ if(T.queue.length===1&&!T.logged){T.logged=true;logResult(`トーナメント（${T.names.length}人）：優勝 ${nm(T.queue[0])} / ${T.log.join('、')}`)}
+ if(T.queue.length===1)return ui(`🏆 トーナメント優勝：${nm(T.queue[0])}\n\n${T.log.slice(-8).join('\n')}`,[['最初の画面へ',menu]]),bracket();
+ if(T.k===T.queue.length-1){const i=T.queue[T.k];T.next.push(i);T.k++;T.log.push(`${T.round}回戦：${nm(i)} は不戦勝`);return cup()}
+ T.isThird=T.wc&&T.queue.length===2&&T.third.length===2&&!T.thirdDone;
+ const [a,b]=T.isThird?T.third:T.queue.slice(T.k,T.k+2),m=T.queue.length,label=T.isThird?'3位決定戦':m===2?'決勝':m<=4?'準決勝':`${T.round}回戦`;
+ if(T.cpu[a]&&T.cpu[b]){duel([T.cpu[a],T.cpu[b]],T.sets);const x=P[0].pt,y=P[1].pt;return advance(x===y?Math.random()*2|0:x>y?0:1,x===y)}
+ ui(`${T.log.length?T.log[T.log.length-1]+'\n\n':''}${label}の組み合わせ\n次の試合：${nm(a)} 対 ${nm(b)}`,[['試合を始める',()=>{T.swap=!!T.cpu[a];const m=T.swap?[b,a]:[a,b];cpu=T.cpu[m[1]];N=m.map(nm);P=[{pt:0},{pt:0}];SETS=T.sets;set=1;sd=null;startSet()}],['やめて最初の画面へ',menu]]);bracket()}
+function advance(w,lot){if(T.isThird){T.thirdDone=true;T.log.push(`3位決定戦：${T.names[T.third[w]]} が3位${lot?'（抽選）':''}`);return cup()}
+ const two=T.queue.slice(T.k,T.k+2);if(T.queue.length===4)T.third.push(two[1-w]);T.next.push(two[w]);T.log.push(`${T.round}回戦：${T.names[two[w]]} が ${T.names[two[1-w]]} に勝利${lot?'（抽選）':''}`);T.k+=2;cup()}
+const cpuPair=()=>{const S=pairs(L.names.length);return L.k<L.total*S.length&&S[L.k%S.length].every(i=>(L.cpu||[])[i])};
+function duel(lv,n){P=[{pt:0},{pt:0}];sd=null;
+ for(set=1;set<=n;set++){fresh();P.forEach(p=>{p.hand=p.deck.splice(-5);p.items=draw3()});
+  for(r=0;r<5;r++){const first=Math.random()<.5?0:1,x=[];x[first]=cpuPlay(null,first,lv[first]);x[1-first]=cpuPlay(x[first],1-first,lv[1-first]);
+   const v=x.map(power);if(v[0]!==v[1])P[v[0]>v[1]?0:1].pt++}}}
+function autoMatch(){const m=pairs(L.names.length)[L.k%pairs(L.names.length).length];L.cur=m.slice();duel(m.map(i=>L.cpu[i]),L.sets);record(true)}
+function playMatch(){const S=pairs(L.names.length),lv=L.cpu||[];let m=S[L.k%S.length].slice();if(lv[m[0]])m.reverse();
+ L.cur=m;cpu=lv[m[1]]||0;N=m.map(i=>L.names[i]);P=[{pt:0},{pt:0}];SETS=L.sets;set=1;sd=null;startSet()}
+function record(auto){const S=pairs(L.names.length),m=L.cur||S[L.k%S.length];
+ m.forEach((id,i)=>{const x=L.rows[id],f=P[i].pt,a=P[1-i].pt;x.f+=f;x.a+=a;x[f>a?'w':f<a?'l':'d']++});L.last=P[0].pt===P[1].pt?`前の試合：${L.names[m[0]]} と ${L.names[m[1]]} は引き分け（勝点1ずつ）`:`前の試合：${L.names[m[P[0].pt>P[1].pt?0:1]]} の勝ち（勝点3）`;L.cur=null;L.k++;saveL();if(!auto)table()}
+function init(n){L=null;T=null;N=names.slice(0,n);P=N.map(()=>({pt:0}));set=1;sd=null;startSet()}
+function cpuSetup(){const e=document.createElement('input');e.placeholder='あなたのニックネーム';e.maxLength=10;e.value=names[0]||'';
+ const level=name=>ui('CPUの強さを選んでね',[['← 戻る',cpuSetup,'back'],...['よわい','ふつう','つよい','かなり強い','めちゃ強い'].map((t,k)=>[`レベル${k+1}：${t}`,()=>sets(name,k+1)])]);
+ const sets=(name,lv)=>num('何セット戦う？',1,10,k=>{redo=()=>sets(name,lv);cpu=lv;SETS=k;L=null;N=[name,`CPU Lv${lv}`];P=[{pt:0},{pt:0}];set=1;sd=null;startSet()},()=>level(name));
+ ui('ニックネームを入力してね',[['次へ',()=>{const name=(e.value||'').trim()||'あなた';names[0]=name;level(name)}]]);$('c').prepend(mk('← 戻る',menu,'back'),e)}
+function dealCpu(h,n){const p=P[1];p.hand=p.deck.splice(-h);p.items=[];while(p.items.length<n)p.items.push(item(p.items,p.boost))}
+function cpuPlay(you,who=1,lv=cpu){const p=P[who],rnd=a=>a[Math.random()*a.length|0];
+ const extra=p.items.find(t=>t.extra&&!t.drawn);if(extra)takeExtra(p,extra);
+ const usable=p.items.filter(t=>!t.peek&&!locked(t)&&(!t.ok||t.ok(p.hand)));
+ const all=p.hand.flatMap(c=>[null,...usable].flatMap(item=>(p.buff?[false,true]:[false]).map(on=>({c,item,on}))));
+ const cost=o=>(o.item?o.item.m:0)+(o.on?1:0),best=a=>a.reduce((m,o)=>power(o)>power(m)||(power(o)===power(m)&&cost(o)<cost(m))?o:m);
+ const plain={c:rnd(p.hand),item:null,on:false},top=best(all.filter(o=>!o.on||r===total()-1));
+ let pick=plain;
+ if(lv===2&&Math.random()<.5)pick=best(all.filter(o=>o.c===plain.c&&!o.on));
+ else if(lv===3&&Math.random()<.6)pick=top;
+ else if(lv===4)pick=top;
+ else if(lv===5){const t=you?power(you):-Infinity,win=all.filter(o=>power(o)>t);
+  if(!you)pick=top;
+  else if(win.length)pick=win.reduce((m,o)=>cost(o)<cost(m)||(cost(o)===cost(m)&&power(o)<power(m))?o:m);
+  else{const low=all.filter(o=>!o.item&&!o.on);pick=low.reduce((m,o)=>power(o)<power(m)?o:m)}}
+ p.hand.splice(p.hand.indexOf(pick.c),1);if(pick.item)p.items.splice(p.items.indexOf(pick.item),1);if(pick.on)p.buff=false;return pick}
+function startSet(){fresh();if(cpu)dealCpu(5,3);pass(0,()=>draw(0));if(set===1&&!L&&redo)$('c').prepend(mk('← 戻る',redo,'back'))}
+function sudden(top){sd=top;fresh();P.forEach(p=>p.redraw=0);if(cpu)dealCpu(3,1);ui(`サドンデス！\n${top.map(i=>N[i]).join('・')}\n曲カード3枚とアイテムカード1枚を引いて、1回だけ勝負します`,[['始める',()=>pass(top[0],()=>draw(top[0]))]])}
+function draw(i,swap){const p=P[i];
+ if(p.hand.length<(sd?3:5))return ui(`${p.boost?'🔥逆転チャンス！レアカードが出やすい\n':''}${N[i]}：山札からカードを引こう（${p.hand.length}/${sd?3:5}）`,[[`山札から引く（残り${p.deck.length}枚）`,()=>{const c=p.deck.pop();c.fresh=true;p.hand.push(c);draw(i)},'deck'],...p.hand.map(c=>[c,null])]);
+ if(p.items.length<(sd?1:3))return ui(`${N[i]}：アイテムカードを引こう（${p.items.length}/${sd?1:3}）`,[['アイテム山札から引く',()=>{p.items.push(Object.assign(item(p.items,p.boost),{fresh:true}));draw(i)},'deck'],...p.items.map(t=>[t,null])]);
+ ui(`${N[i]}の手札\n${swap?'戻すカードを選んでね':''}`,[...p.hand.map((c,k)=>[c,()=>{if(swap!==true)return;sure('このカードを引き直す？',c,()=>{p.hand[k]=Object.assign(p.deck.pop(),{fresh:true});p.redraw--;draw(i)},()=>draw(i,true))}]),
+ ...(p.redraw&&!swap?[[`🔄 曲カードを引き直す（合わせてあと${p.redraw}枚）`,()=>draw(i,true)]]:[]),['アイテムカード',null,'head'],...p.items.map((t,k)=>[t,swap==='item'?()=>sure('このアイテムを引き直す？',t,()=>{p.items[k]=Object.assign(item(p.items,p.boost),{fresh:true});p.redraw--;draw(i)},()=>draw(i,'item')):null]),
+ ...(p.redraw&&!swap?[[`🔄 アイテムカードを引き直す（合わせてあと${p.redraw}枚）`,()=>draw(i,'item')]]:[]),...(swap?[['引き直しをやめる',()=>draw(i)]]:[]),['🔍 引いたカードの詳細を見る',()=>details(i,()=>draw(i))],['手札を確定',()=>!cpu&&ids().indexOf(i)<ids().length-1?pass(ids()[ids().indexOf(i)+1],()=>draw(ids()[ids().indexOf(i)+1])):round()]])}
+const now=()=>`${set}/${r}`,locked=t=>t.lock===now();
+function takeExtra(p,t){const got=Object.assign(item(p.items,p.boost),{fresh:true});p.items.push(got);Object.assign(t,{drawn:true,lock:now(),need:'追加は使用済み。次の勝負以降に1.8倍として使える'});return got}
+function round(){if(r===0)ids().forEach(i=>giveMedley(P[i].hand,P[i].items,{has:t=>t.auto,card:()=>({...ITEMS.find(t=>t.auto),fresh:true})}));const m=ids(),order=cpu?[0,1]:m.map((_,k)=>m[(r+k)%m.length]),x=[];
+ const turn=k=>{if(k===order.length&&!x.some(Boolean))return ui('全員時間切れ',[['次へ',next]]);
+  if(k===order.length)return ui(cpu?'CPUもカードを選びました':'準備OK！みんなで画面を見てね',[['オープン！',()=>show(x)]]);const i=order[k];
+  if(cpu&&i===1){x[1]=cpuPlay(x[0]);return turn(k+1)}
+  pass(i,()=>{let on=false,use=null;const view=()=>ui(`${sd?'サドンデス':`第${set}セット ${r+1}/5`}　${N[i]}の番\nお題：${R[rules[r]][0]}`,
+   [['曲カード（押すと出す）',null,'head'],['🔍 手札の曲の詳細を見る',()=>details(i,view)],...P[i].hand.map((c,j)=>[c,()=>sure(`この曲で勝負する？${use?`\n使うアイテム：${use.t}`:''}${on?'\nパワーアップも使う':''}`,c,()=>{stop();const item=use&&(!use.ok||use.ok(P[i].hand))?use:null;if(item)P[i].items.splice(P[i].items.indexOf(item),1);x[i]={c:P[i].hand.splice(j,1)[0],on,item};if(on)P[i].buff=false;turn(k+1)},view)]),
+   ['アイテムカード（使うなら先に押す）',null,'head'],...P[i].items.map(t=>{const can=!locked(t)&&(!t.ok||t.ok(P[i].hand));return [t,()=>{if(t.extra&&!t.drawn)return ui('おかわりカードの使い方を選んでね',[[t,null],['アイテムカードを1枚もらう',()=>{const got=takeExtra(P[i],t);if(use===t)use=null;ui('アイテムカードを1枚もらいました',[[got,null],['曲選びへ',view]])}],[use===t?'1.8倍に使うのをやめる':'この勝負で1.8倍に使う',()=>{use=use===t?null:t;view()}],['戻る',view]]);if(locked(t))return;if(t.peek)return peek(t);if(can){use=use===t?null:t;view()}},!can?'no':use===t?'sel':'']}),
+   ...(P[i].buff?[[`⚡ パワーアップ ${rules[r]===5?'+30秒':'+3'}（1回）${on?'使用中':''}`,()=>{on=!on;view()},on?'sel':'']]:[])]);
+   const peek=t=>ui('のぞくカードを選んでね',[...m.filter(j=>j!==i).flatMap(j=>P[j].hand.map((c,k)=>[`${N[j]}のカード ${k+1}`,()=>{P[i].items.splice(P[i].items.indexOf(t),1);
+     ui(`${N[j]}の手札の1枚\n今のお題での強さ：${power({c,on:false,item:null})}`,[['戻る',view]]);const b=mk(c);face(b,c,true);$('c').prepend(b)}])),['やめる',view]]);
+   view();const limit=Date.now()+LIMIT*1000,count=()=>{const left=Math.ceil((limit-Date.now())/1000);$('time').textContent=`⏱ 残り${left}秒`;
+    if(left<=0){stop();P[i].hand.splice(Math.random()*P[i].hand.length|0,1);m.forEach(j=>{if(j!==i)P[j].pt++});ui(`⏱ 時間切れ！\n${N[i]}以外の${sd?'サドンデス参加者':'全員'}に1点`,[['続ける',()=>turn(k+1)]])}};
+   count();clock=setInterval(count,200)})};
+ turn(0)}
+function show(x){last=x;const w=ids().filter(i=>x[i]);
+ const line=w.map(i=>`${N[i]}：「${x[i].c.s}」\n${x[i].c.a}・${x[i].c.n}曲目${x[i].on?(rules[r]===5?'　⚡+30秒':'　⚡+3'):''}`).join('\n\n');
+ const head=`お題：${R[rules[r]][0]}\n\n${line}`;
+ if(!w.length||(w.length===1&&ids().length===2))return end(head,[]);
+ const v=w.map(i=>power(x[i])),max=Math.max(...v),top=w.filter((_,k)=>v[k]===max);
+ end(`${head}\n\n強さ\n${w.map((i,k)=>`${N[i]} ${v[k]}${SINGLE.has(x[i].c.s)?' ⭐1.5倍':''}${x[i].item?` ＋【${x[i].item.t}】${x[i].item.m}倍`:''}`).join('\n')}`,top.length===w.length&&w.length>1?[]:top)}
+function end(head,w){w.forEach(i=>P[i].pt+=bonus());
+ ui(`お題：${R[rules[r]][0]}\n${w.length?'🏆 '+w.map(i=>N[i]).join('・')+' の勝ち！（+1点）':'引き分け（加点なし）'}`,[['次へ',next]]);
+ const played=ids().filter(i=>last[i]);
+ $('c').prepend(...played.map(i=>{const b=document.createElement('button');face(b,last[i].c,true);return b}));
+ $('c').prepend(board(played.map(i=>({name:N[i],o:last[i],v:power(last[i]),win:w.includes(i)}))))}
+function next(){if(++r<total())return round();
+ if(!sd&&set<SETS){set++;return ui(`第${set-1}セット終了！`,[[`第${set}セットへ`,startSet]])}
+ if(T&&T.g){const m=T.g.ms[T.g.k].slice(0,2),pts=[P[0].pt,P[1].pt];if(T.swap)pts.reverse();groupRecord(m,pts);return groupScreen()}
+ if(T){const a=P[0].pt,b=P[1].pt;if(a===b&&!sd)return sudden([0,1]);const w=a===b?Math.random()*2|0:a>b?0:1;return advance(T.swap?1-w:w,a===b)}
+ if(L&&!sd)return record();
+ const m=ids(),max=Math.max(...m.map(i=>P[i].pt)),top=m.filter(i=>P[i].pt===max);
+ if(top.length>1&&!sd)return sudden(top);
+ if(L){L.champ=top.map(i=>N[i]);saveL();return table()}
+ logResult(`${cpu?'CPU対戦':'対戦'}：${N.map((n,i)=>`${n} ${P[i].pt}点`).join(' / ')}（優勝 ${top.map(i=>N[i]).join('・')}）`);
+ ui(`🏆 ${top.map(i=>N[i]).join('・')}の${top.length>1?'同時':''}優勝！`,[['もう一度遊ぶ',menu]])}
+function home(){stop();P=[];N=[];ui('どちらで遊ぶ？',[['🎮 ノーマル対戦（1台で・CPU）',menu],['🌐 オンライン対戦（2〜10人）',()=>{location.href='online.html'}]])}
+if(new URLSearchParams(location.search).get('room'))location.replace('online.html'+location.search);else home();
+</script></body></html>
